@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RP de Lavar Louça Mobile</title>
+
+<style>
+    body {
+        margin: 0;
+        background: #1e1e28;
+        color: white;
+        font-family: Arial, sans-serif;
+        text-align: center;
+    }
+
+    canvas {
+        background: #2a2a35;
+        display: block;
+        margin: 10px auto;
+        border-radius: 12px;
+        max-width: 100%;
+    }
+
+    .buttons {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+    }
+
+    button {
+        padding: 15px 20px;
+        font-size: 16px;
+        border: none;
+        border-radius: 10px;
+        background: #00c8ff;
+        color: black;
+        font-weight: bold;
+    }
+
+    button:active {
+        transform: scale(0.95);
+        background: #009fcf;
+    }
+
+    .loja {
+        background: #321414;
+        padding: 15px;
+        border-radius: 12px;
+        margin: 10px;
+        display: none;
+    }
+</style>
+</head>
+<body>
+
+<h2>🧽 RP de Lavar Louça</h2>
+
+<canvas id="game" width="360" height="500"></canvas>
+
+<div class="buttons">
+    <button onclick="lavar()">🧼 LAVAR</button>
+    <button onclick="toggleLoja()">🛒 LOJA</button>
+</div>
+
+<div class="loja" id="loja">
+    <h3>🛒 LOJA</h3>
+    <button onclick="comprarVel()">⚡ Velocidade +1 (20)</button><br><br>
+    <button onclick="comprarXP()">⭐ XP +50 (10)</button><br><br>
+    <button onclick="toggleLoja()">❌ FECHAR</button>
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+/* ===== PLAYER ===== */
+let xp = 0;
+let nivel = 1;
+let velocidade = 1;
+let pontos = 0;
+
+let progresso = 0;
+const progressoTotal = 100;
+
+const loucas = ["Prato","Copo","Panela","Garfo","Faca","Colher","Tigela","Xícara"];
+let loucaAtual = novaLouca();
+
+function novaLouca() {
+    return loucas[Math.floor(Math.random() * loucas.length)];
+}
+
+function subirNivel() {
+    if (xp >= nivel * 100) {
+        xp -= nivel * 100;
+        nivel++;
+    }
+}
+
+/* ===== DESENHO ===== */
+function texto(t,x,y,size=16){
+    ctx.fillStyle = "white";
+    ctx.font = size+"px Arial";
+    ctx.fillText(t,x,y);
+}
+
+function desenhar() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // bancada
+    ctx.fillStyle="#6b4a2d";
+    ctx.fillRect(0,350,canvas.width,150);
+
+    // pia
+    ctx.fillStyle="#0088cc";
+    ctx.fillRect(60,360,240,100);
+
+    // louça
+    ctx.fillStyle="#ddd";
+    ctx.fillRect(140,390,80,40);
+
+    texto("Louça: "+loucaAtual,20,30,18);
+
+    // barra
+    ctx.fillStyle="#555";
+    ctx.fillRect(20,60,320,25);
+    ctx.fillStyle="#00c8ff";
+    ctx.fillRect(20,60,320*(progresso/progressoTotal),25);
+
+    texto("XP: "+xp,20,120);
+    texto("Nível: "+nivel,20,150);
+    texto("Velocidade: "+velocidade,20,180);
+    texto("Pontos: "+pontos,20,210);
+}
+
+/* ===== AÇÕES ===== */
+function lavar(){
+    progresso += 10 * velocidade;
+    if(progresso >= progressoTotal){
+        progresso = 0;
+        xp += Math.floor(Math.random()*20)+15;
+        pontos += Math.floor(Math.random()*6)+3;
+        loucaAtual = novaLouca();
+        subirNivel();
+    }
+}
+
+function toggleLoja(){
+    const loja = document.getElementById("loja");
+    loja.style.display = loja.style.display === "block" ? "none" : "block";
+}
+
+function comprarVel(){
+    if(pontos >= 20){
+        pontos -= 20;
+        velocidade++;
+    }
+}
+
+function comprarXP(){
+    if(pontos >= 10){
+        pontos -= 10;
+        xp += 50;
+        subirNivel();
+    }
+}
+
+/* ===== LOOP ===== */
+function loop(){
+    desenhar();
+    requestAnimationFrame(loop);
+}
+loop();  
+</script>
+
+</body>
+</html>
